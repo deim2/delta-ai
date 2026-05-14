@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delta AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --surface3: #22222f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f0f5;
+    --text2: #9090a8;
+    --text3: #5a5a72;
+    --accent-search: #4f8ef7;
+    --accent-search2: #2d6ee0;
+    --accent-code: #22c97a;
+    --accent-code2: #16a060;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --radius-lg: 20px;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --sidebar-w: 260px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    height: 100dvh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, var(--accent-search), var(--accent-code));
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-mark i { font-size: 18px; color: #fff; }
+
+  .logo-name {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .logo-name span { color: var(--accent-search); }
+
+  .sidebar-modes {
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modes-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+
+  .mode-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text2);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 400;
+    transition: all 0.2s;
+    text-align: left;
+    margin-bottom: 2px;
+    position: relative;
+  }
+
+  .mode-btn:hover { background: var(--surface2); color: var(--text); }
+
+  .mode-btn.active-search {
+    background: rgba(79,142,247,0.12);
+    color: var(--accent-search);
+    font-weight: 500;
+  }
+
+  .mode-btn.active-code {
+    background: rgba(34,201,122,0.12);
+    color: var(--accent-code);
+    font-weight: 500;
+  }
+
+  .mode-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-left: auto;
+    opacity: 0;
+  }
+
+  .mode-btn.active-search .mode-dot { background: var(--accent-search); opacity: 1; }
+  .mode-btn.active-code .mode-dot { background: var(--accent-code); opacity: 1; }
+
+  .mode-icon { font-size: 17px; flex-shrink: 0; }
+
+  .mode-info { flex: 1; }
+  .mode-info-name { display: block; font-size: 14px; }
+  .mode-info-desc { display: block; font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .mode-btn.active-search .mode-info-desc { color: rgba(79,142,247,0.6); }
+  .mode-btn.active-code .mode-info-desc { color: rgba(34,201,122,0.6); }
+
+  .sidebar-history {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+  }
+
+  .sidebar-history::-webkit-scrollbar { width: 4px; }
+  .sidebar-history::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-history::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 4px; }
+
+  .history-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 4px 8px;
+    margin-bottom: 6px;
+  }
+
+  .history-item {
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s;
+    margin-bottom: 1px;
+  }
+
+  .history-item:hover { background: var(--surface2); color: var(--text); }
+  .history-item i { font-size: 14px; flex-shrink: 0; color: var(--text3); }
+
+  .sidebar-footer {
+    padding: 14px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+
+  .footer-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+  }
+
+  .footer-btn:hover { border-color: var(--border2); background: var(--surface3); color: var(--text); }
+  .footer-btn i { font-size: 15px; }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    height: 56px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 12px;
+    flex-shrink: 0;
+    background: var(--surface);
+  }
+
+  .menu-toggle {
+    display: none;
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    transition: all 0.2s;
+  }
+
+  .menu-toggle:hover { background: var(--surface2); color: var(--text); }
+
+  .topbar-mode-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: var(--font-body);
+    border: 1px solid transparent;
+    transition: all 0.3s;
+  }
+
+  .topbar-mode-pill.search {
+    background: rgba(79,142,247,0.1);
+    border-color: rgba(79,142,247,0.2);
+    color: var(--accent-search);
+  }
+
+  .topbar-mode-pill.code {
+    background: rgba(34,201,122,0.1);
+    border-color: rgba(34,201,122,0.2);
+    color: var(--accent-code);
+  }
+
+  .topbar-mode-pill i { font-size: 14px; }
+
+  .topbar-title {
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .topbar-spacer { flex: 1; }
+
+  .new-chat-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+  }
+
+  .new-chat-btn:hover { background: var(--surface3); color: var(--text); }
+  .new-chat-btn i { font-size: 15px; }
+
+  /* MESSAGES */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 0;
+    scroll-behavior: smooth;
+  }
+
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 4px; }
+
+  .message-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* WELCOME */
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100dvh - 56px - 120px);
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .welcome-logo {
+    width: 64px;
+    height: 64px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .welcome-logo i { font-size: 30px; color: var(--accent-search); }
+  .welcome-logo::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(79,142,247,0.3), rgba(34,201,122,0.3));
+    z-index: -1;
+    filter: blur(8px);
+  }
+
+  .welcome h1 {
+    font-family: var(--font-head);
+    font-size: clamp(26px, 5vw, 36px);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+
+  .welcome h1 span { color: var(--accent-search); }
+
+  .welcome-sub {
+    color: var(--text2);
+    font-size: 15px;
+    margin-bottom: 36px;
+    max-width: 400px;
+    line-height: 1.6;
+  }
+
+  .welcome-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-width: 560px;
+  }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-body);
+  }
+
+  .chip:hover { border-color: var(--border2); color: var(--text); background: var(--surface3); }
+  .chip i { font-size: 15px; }
+
+  /* MESSAGES ACTUAL */
+  .msg {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 28px;
+    animation: msgIn 0.3s ease;
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-top: 2px;
+  }
+
+  .msg-avatar.user { background: var(--surface3); border: 1px solid var(--border2); color: var(--text2); }
+  .msg-avatar.ai-search { background: rgba(79,142,247,0.15); border: 1px solid rgba(79,142,247,0.2); color: var(--accent-search); }
+  .msg-avatar.ai-code { background: rgba(34,201,122,0.15); border: 1px solid rgba(34,201,122,0.2); color: var(--accent-code); }
+
+  .msg-content { flex: 1; min-width: 0; }
+
+  .msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .msg-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .msg-badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+
+  .msg-badge.search { background: rgba(79,142,247,0.12); color: var(--accent-search); }
+  .msg-badge.code { background: rgba(34,201,122,0.12); color: var(--accent-code); }
+
+  .msg-time { font-size: 11px; color: var(--text3); margin-left: auto; }
+
+  .msg-text {
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .msg-text p { margin-bottom: 10px; }
+  .msg-text p:last-child { margin-bottom: 0; }
+
+  .msg-text code {
+    background: var(--surface3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: 'Courier New', monospace;
+    color: var(--accent-code);
+  }
+
+  .msg-text pre {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+    position: relative;
+  }
+
+  .msg-text pre code {
+    background: none;
+    padding: 0;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .copy-code-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 11px;
+    color: var(--text3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+    font-family: var(--font-body);
+  }
+
+  .copy-code-btn:hover { color: var(--text); background: var(--surface3); }
+
+  .msg-text ul, .msg-text ol {
+    padding-left: 20px;
+    margin: 8px 0;
+  }
+
+  .msg-text li { margin-bottom: 4px; }
+
+  .msg-text strong { font-weight: 500; color: var(--text); }
+
+  .msg-text h1, .msg-text h2, .msg-text h3 {
+    font-family: var(--font-head);
+    font-weight: 600;
+    margin: 14px 0 8px;
+  }
+
+  .msg-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .msg-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text3);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+  }
+
+  .msg-action-btn:hover { border-color: var(--border2); color: var(--text2); background: var(--surface2); }
+  .msg-action-btn i { font-size: 13px; }
+
+  /* TYPING INDICATOR */
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+  }
+
+  .typing-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--text3);
+    border-radius: 50%;
+    animation: typingPulse 1.2s infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typingPulse {
+    0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+
+  /* INPUT AREA */
+  .input-area {
+    padding: 16px 20px 20px;
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
+  .input-container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .input-box {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+
+  .input-box:focus-within {
+    border-color: rgba(79,142,247,0.4);
+  }
+
+  .input-box.code-mode:focus-within {
+    border-color: rgba(34,201,122,0.4);
+  }
+
+  .textarea-wrapper {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 14.5px;
+    font-family: var(--font-body);
+    resize: none;
+    min-height: 24px;
+    max-height: 160px;
+    line-height: 1.6;
+    overflow-y: auto;
+  }
+
+  textarea::placeholder { color: var(--text3); }
+
+  textarea::-webkit-scrollbar { width: 3px; }
+  textarea::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+  .send-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    background: var(--accent-search);
+    color: #fff;
+  }
+
+  .send-btn.code-mode { background: var(--accent-code); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .send-btn:not(:disabled):hover { transform: scale(1.05); }
+  .send-btn:not(:disabled):active { transform: scale(0.95); }
+
+  .input-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .toolbar-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text3);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+  }
+
+  .toolbar-btn:hover { border-color: var(--border2); color: var(--text2); }
+  .toolbar-btn i { font-size: 13px; }
+
+  .toolbar-mode-switch {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    background: var(--surface2);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .mode-switch-opt {
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text3);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: none;
+    background: transparent;
+    font-family: var(--font-body);
+  }
+
+  .mode-switch-opt i { font-size: 13px; }
+
+  .mode-switch-opt.active-search {
+    background: rgba(79,142,247,0.15);
+    color: var(--accent-search);
+  }
+
+  .mode-switch-opt.active-code {
+    background: rgba(34,201,122,0.15);
+    color: var(--accent-code);
+  }
+
+  .char-count {
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .char-count.warn { color: #f59e0b; }
+  .char-count.danger { color: #ef4444; }
+
+  /* SPAM TOAST */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--text);
+    z-index: 1000;
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    max-width: 360px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast-icon { font-size: 17px; }
+  .toast.warn .toast-icon { color: #f59e0b; }
+  .toast.err .toast-icon { color: #ef4444; }
+
+  /* OVERLAY */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 99;
+  }
+
+  /* RATE LIMIT BAR */
+  .rate-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text3);
+    margin-left: auto;
+  }
+
+  .rate-dots {
+    display: flex;
+    gap: 3px;
+  }
+
+  .rate-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--surface3);
+    transition: background 0.3s;
+  }
+
+  .rate-dot.used { background: var(--text3); }
+
+  /* SCROLL TO BOTTOM */
+  .scroll-btn {
+    position: absolute;
+    bottom: 130px;
+    right: 24px;
+    width: 36px;
+    height: 36px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 18px;
+    transition: all 0.2s;
+    z-index: 10;
+  }
+
+  .scroll-btn:hover { background: var(--surface3); color: var(--text); }
+  .scroll-btn.visible { display: flex; }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100dvh;
+      transform: translateX(calc(-1 * var(--sidebar-w)));
+    }
+
+    .sidebar.open { transform: translateX(0); }
+
+    .sidebar-overlay { display: block; }
+    .sidebar-overlay.visible { display: block; opacity: 1; pointer-events: all; }
+
+    .menu-toggle { display: flex; }
+
+    .topbar-title { font-size: 14px; }
+
+    .welcome h1 { font-size: 24px; }
+
+    .welcome-chips { gap: 6px; }
+
+    .chip { font-size: 12px; padding: 7px 12px; }
+
+    .input-toolbar { flex-wrap: wrap; }
+  }
+
+  @media (max-width: 480px) {
+    .rate-bar { display: none; }
+    .new-chat-btn span { display: none; }
+    .new-chat-btn { padding: 7px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark"><i class="ti ti-brain"></i></div>
+    <span class="logo-name">Delta <span>AI</span></span>
+  </div>
+
+  <div class="sidebar-modes">
+    <div class="modes-label">Mode</div>
+    <button class="mode-btn active-search" id="btnSearch" onclick="setMode('search')">
+      <i class="ti ti-world-search mode-icon"></i>
+      <span class="mode-info">
+        <span class="mode-info-name">Search Mode</span>
+        <span class="mode-info-desc">Powered by Gemini</span>
+      </span>
+      <span class="mode-dot"></span>
+    </button>
+    <button class="mode-btn" id="btnCode" onclick="setMode('code')">
+      <i class="ti ti-code mode-icon"></i>
+      <span class="mode-info">
+        <span class="mode-info-name">Code Mode</span>
+        <span class="mode-info-desc">Powered by Claude</span>
+      </span>
+      <span class="mode-dot"></span>
+    </button>
+  </div>
+
+  <div class="sidebar-history">
+    <div class="history-label">Riwayat</div>
+    <div id="historyList"></div>
+    <div id="historyEmpty" style="font-size:12px;color:var(--text3);padding:8px;text-align:center;margin-top:12px;">
+      Belum ada riwayat chat
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <button class="footer-btn" onclick="clearHistory()">
+      <i class="ti ti-trash"></i> Hapus
+    </button>
+    <button class="footer-btn" onclick="exportChat()">
+      <i class="ti ti-download"></i> Export
+    </button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">
+      <i class="ti ti-menu-2"></i>
+    </button>
+
+    <div class="topbar-mode-pill search" id="topbarPill">
+      <i class="ti ti-world-search"></i>
+      <span id="topbarPillText">Search Mode</span>
+    </div>
+
+    <span class="topbar-title" id="topbarTitle">Delta AI</span>
+    <div class="topbar-spacer"></div>
+
+    <div class="rate-bar" id="rateBar">
+      <span>Kuota</span>
+      <div class="rate-dots" id="rateDots"></div>
+    </div>
+
+    <button class="new-chat-btn" onclick="newChat()">
+      <i class="ti ti-plus"></i>
+      <span>New Chat</span>
+    </button>
+  </div>
+
+  <div class="messages" id="messages">
+    <div id="welcomeScreen" class="welcome">
+      <div class="welcome-logo">
+        <i class="ti ti-brain"></i>
+      </div>
+      <h1>Halo, saya <span>Delta AI</span></h1>
+      <p class="welcome-sub">Asisten cerdas dengan dua mode: <strong>Search</strong> untuk riset & tanya jawab, dan <strong>Code</strong> untuk pemrograman & debugging.</p>
+      <div class="welcome-chips">
+        <button class="chip" onclick="fillPrompt('Jelaskan cara kerja neural network')">
+          <i class="ti ti-brain"></i> Neural Network
+        </button>
+        <button class="chip" onclick="fillPrompt('Buatkan fungsi Python untuk sorting data')">
+          <i class="ti ti-code"></i> Kode Python
+        </button>
+        <button class="chip" onclick="fillPrompt('Apa perbedaan React vs Vue vs Svelte?')">
+          <i class="ti ti-git-compare"></i> Komparasi
+        </button>
+        <button class="chip" onclick="fillPrompt('Debug kode JavaScript berikut: undefined is not a function')">
+          <i class="ti ti-bug"></i> Debug
+        </button>
+        <button class="chip" onclick="fillPrompt('Rangkum perkembangan AI terbaru 2024')">
+          <i class="ti ti-file-text"></i> Ringkasan
+        </button>
+        <button class="chip" onclick="fillPrompt('Buat REST API sederhana dengan Node.js dan Express')">
+          <i class="ti ti-api"></i> REST API
+        </button>
+      </div>
+    </div>
+    <div class="message-wrapper" id="msgWrapper" style="display:none;"></div>
+  </div>
+
+  <button class="scroll-btn" id="scrollBtn" onclick="scrollToBottom()">
+    <i class="ti ti-arrow-down"></i>
+  </button>
+
+  <div class="input-area">
+    <div class="input-container">
+      <div class="input-box" id="inputBox">
+        <div class="textarea-wrapper">
+          <textarea
+            id="userInput"
+            placeholder="Tanya apapun ke Delta AI..."
+            rows="1"
+            maxlength="4000"
+            onkeydown="handleKey(event)"
+            oninput="handleInput()"
+          ></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            <i class="ti ti-arrow-up"></i>
+          </button>
+        </div>
+        <div class="input-toolbar">
+          <button class="toolbar-btn" onclick="clearInput()">
+            <i class="ti ti-eraser"></i> Hapus
+          </button>
+          <span class="char-count" id="charCount">0 / 4000</span>
+
+          <div class="toolbar-mode-switch">
+            <button class="mode-switch-opt active-search" id="switchSearch" onclick="setMode('search')">
+              <i class="ti ti-world-search"></i> Search
+            </button>
+            <button class="mode-switch-opt" id="switchCode" onclick="setMode('code')">
+              <i class="ti ti-code"></i> Code
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <i class="ti ti-alert-circle toast-icon"></i>
+  <span id="toastMsg">Pesan</span>
+</div>
+
+<script>
+let currentMode = 'search';
+let sessionId = 'delta_' + Date.now() + '_' + Math.random().toString(36).substr(2,9);
+let isLoading = false;
+let chatHistory = [];
+let allSessions = JSON.parse(localStorage.getItem('delta_sessions') || '[]');
+let currentSessionId = null;
+
+const MAX_CHARS = 4000;
+const RATE_LIMIT = 10;
+const RATE_WINDOW = 60000;
+let requestTimestamps = JSON.parse(localStorage.getItem('delta_rate') || '[]');
+const MAX_REQUESTS = 10;
+const COOLDOWN = 1500;
+let lastRequestTime = 0;
+
+function initRateDots() {
+  const dots = document.getElementById('rateDots');
+  dots.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const d = document.createElement('div');
+    d.className = 'rate-dot';
+    d.id = 'rdot_' + i;
+    dots.appendChild(d);
+  }
+}
+
+function updateRateDots() {
+  const now = Date.now();
+  requestTimestamps = requestTimestamps.filter(t => now - t < RATE_WINDOW);
+  for (let i = 0; i < 10; i++) {
+    const d = document.getElementById('rdot_' + i);
+    if (d) d.className = 'rate-dot' + (i < requestTimestamps.length ? ' used' : '');
+  }
+}
+
+function getRemainingRequests() {
+  const now = Date.now();
+  requestTimestamps = requestTimestamps.filter(t => now - t < RATE_WINDOW);
+  return RATE_LIMIT - requestTimestamps.length;
+}
+
+function recordRequest() {
+  requestTimestamps.push(Date.now());
+  localStorage.setItem('delta_rate', JSON.stringify(requestTimestamps));
+  updateRateDots();
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  const btnSearch = document.getElementById('btnSearch');
+  const btnCode = document.getElementById('btnCode');
+  const switchSearch = document.getElementById('switchSearch');
+  const switchCode = document.getElementById('switchCode');
+  const pill = document.getElementById('topbarPill');
+  const pillText = document.getElementById('topbarPillText');
+  const sendBtn = document.getElementById('sendBtn');
+  const inputBox = document.getElementById('inputBox');
+
+  btnSearch.className = 'mode-btn' + (mode === 'search' ? ' active-search' : '');
+  btnCode.className = 'mode-btn' + (mode === 'code' ? ' active-code' : '');
+  switchSearch.className = 'mode-switch-opt' + (mode === 'search' ? ' active-search' : '');
+  switchCode.className = 'mode-switch-opt' + (mode === 'code' ? ' active-code' : '');
+
+  if (mode === 'search') {
+    pill.className = 'topbar-mode-pill search';
+    pill.innerHTML = '<i class="ti ti-world-search"></i><span id="topbarPillText">Search Mode</span>';
+    sendBtn.className = 'send-btn';
+    inputBox.className = 'input-box';
+    document.getElementById('userInput').placeholder = 'Tanya apapun ke Delta AI...';
+  } else {
+    pill.className = 'topbar-mode-pill code';
+    pill.innerHTML = '<i class="ti ti-code"></i><span id="topbarPillText">Code Mode</span>';
+    sendBtn.className = 'send-btn code-mode';
+    inputBox.className = 'input-box code-mode';
+    document.getElementById('userInput').placeholder = 'Tulis kode atau pertanyaan pemrograman...';
+  }
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function handleInput() {
+  const ta = document.getElementById('userInput');
+  const cc = document.getElementById('charCount');
+  const len = ta.value.length;
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 160) + 'px';
+  cc.textContent = len + ' / ' + MAX_CHARS;
+  cc.className = 'char-count' + (len > 3600 ? ' danger' : len > 3000 ? ' warn' : '');
+}
+
+function clearInput() {
+  const ta = document.getElementById('userInput');
+  ta.value = '';
+  ta.style.height = 'auto';
+  document.getElementById('charCount').textContent = '0 / ' + MAX_CHARS;
+  document.getElementById('charCount').className = 'char-count';
+}
+
+function fillPrompt(text) {
+  const ta = document.getElementById('userInput');
+  ta.value = text;
+  handleInput();
+  ta.focus();
+}
+
+function showToast(msg, type = 'warn') {
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  const icon = toast.querySelector('.toast-icon');
+  toastMsg.textContent = msg;
+  toast.className = 'toast show ' + type;
+  icon.className = 'ti ' + (type === 'err' ? 'ti-circle-x' : 'ti-alert-circle') + ' toast-icon';
+  setTimeout(() => { toast.className = 'toast ' + type; }, 3500);
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatMD(text) {
+  text = text.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const escaped = code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `<pre><button class="copy-code-btn" onclick="copyCode(this)"><i class="ti ti-copy"></i> Copy</button><code class="${lang}">${escaped}</code></pre>`;
+  });
+  text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  text = text.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  text = text.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+  text = text.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+  text = text.replace(/^\- (.+)$/gm, '<li>$1</li>');
+  text = text.replace(/(<li>.*<\/li>\n?)+/g, m => '<ul>' + m + '</ul>');
+  text = text.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+  text = text.replace(/\n\n/g, '</p><p>');
+  if (!text.startsWith('<')) text = '<p>' + text + '</p>';
+  return text;
+}
+
+function copyCode(btn) {
+  const code = btn.nextElementSibling.textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.innerHTML = '<i class="ti ti-check"></i> Disalin!';
+    setTimeout(() => { btn.innerHTML = '<i class="ti ti-copy"></i> Copy'; }, 2000);
+  });
+}
+
+function addMessage(role, content, mode) {
+  const welcome = document.getElementById('welcomeScreen');
+  const wrapper = document.getElementById('msgWrapper');
+  if (welcome.style.display !== 'none') {
+    welcome.style.display = 'none';
+    wrapper.style.display = 'block';
+  }
+
+  const isAI = role === 'assistant';
+  const msg = document.createElement('div');
+  msg.className = 'msg';
+
+  const avatarClass = isAI ? (mode === 'code' ? 'ai-code' : 'ai-search') : 'user';
+  const avatarIcon = isAI ? (mode === 'code' ? 'ti-code' : 'ti-world-search') : 'ti-user';
+  const name = isAI ? 'Delta AI' : 'Kamu';
+  const badgeClass = mode === 'code' ? 'code' : 'search';
+  const badgeText = mode === 'code' ? 'Code' : 'Search';
+
+  msg.innerHTML = `
+    <div class="msg-avatar ${avatarClass}"><i class="ti ${avatarIcon}"></i></div>
+    <div class="msg-content">
+      <div class="msg-meta">
+        <span class="msg-name">${name}</span>
+        ${isAI ? `<span class="msg-badge ${badgeClass}">${badgeText}</span>` : ''}
+        <span class="msg-time">${getTime()}</span>
+      </div>
+      <div class="msg-text">${isAI ? formatMD(content) : `<p>${content.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>`}</div>
+      ${isAI ? `<div class="msg-actions">
+        <button class="msg-action-btn" onclick="copyResponse(this)"><i class="ti ti-copy"></i> Salin</button>
+        <button class="msg-action-btn" onclick="regenerate()"><i class="ti ti-refresh"></i> Ulangi</button>
+      </div>` : ''}
+    </div>
+  `;
+
+  wrapper.appendChild(msg);
+  scrollToBottom();
+
+  chatHistory.push({ role, content, mode, time: getTime() });
+  return msg;
+}
+
+function addTyping() {
+  const welcome = document.getElementById('welcomeScreen');
+  const wrapper = document.getElementById('msgWrapper');
+  if (welcome.style.display !== 'none') {
+    welcome.style.display = 'none';
+    wrapper.style.display = 'block';
+  }
+
+  const mode = currentMode;
+  const msg = document.createElement('div');
+  msg.className = 'msg';
+  msg.id = 'typingMsg';
+  const avatarClass = mode === 'code' ? 'ai-code' : 'ai-search';
+  const avatarIcon = mode === 'code' ? 'ti-code' : 'ti-world-search';
+  msg.innerHTML = `
+    <div class="msg-avatar ${avatarClass}"><i class="ti ${avatarIcon}"></i></div>
+    <div class="msg-content">
+      <div class="msg-meta">
+        <span class="msg-name">Delta AI</span>
+        <span class="msg-badge ${mode}">${mode === 'code' ? 'Code' : 'Search'}</span>
+      </div>
+      <div class="typing-indicator">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+  `;
+  wrapper.appendChild(msg);
+  scrollToBottom();
+  return msg;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingMsg');
+  if (el) el.remove();
+}
+
+function scrollToBottom() {
+  const msgs = document.getElementById('messages');
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+let lastUserMsg = '';
+let lastMode = 'search';
+
+async function sendMessage() {
+  if (isLoading) return;
+
+  const ta = document.getElementById('userInput');
+  const text = ta.value.trim();
+
+  if (!text) { showToast('Tulis pertanyaanmu dulu ya!', 'warn'); return; }
+  if (text.length > MAX_CHARS) { showToast('Pesan terlalu panjang (max 4000 karakter)', 'err'); return; }
+
+  const now = Date.now();
+  if (now - lastRequestTime < COOLDOWN) {
+    showToast('Tunggu sebentar sebelum mengirim lagi...', 'warn');
+    return;
+  }
+
+  if (getRemainingRequests() <= 0) {
+    showToast('Kuota habis, tunggu 1 menit ya.', 'err');
+    return;
+  }
+
+  lastUserMsg = text;
+  lastMode = currentMode;
+  clearInput();
+
+  isLoading = true;
+  lastRequestTime = now;
+  recordRequest();
+
+  document.getElementById('sendBtn').disabled = true;
+  addMessage('user', text, currentMode);
+
+  const typing = addTyping();
+
+  try {
+    let response = '';
+    let rawData = null;
+
+    if (currentMode === 'search') {
+      const url = `https://apis.snowping.eu.cc/api/aichat/gemini?q=${encodeURIComponent(text)}&inst=${encodeURIComponent('Kamu adalah Delta AI, asisten cerdas yang membantu dan ramah. Jawab dalam bahasa yang sama dengan pertanyaan pengguna.')}&sessionId=${sessionId}`;
+      const res = await fetch(url);
+      const rawText = await res.text();
+      if (!res.ok) throw new Error('API Error ' + res.status + ': ' + rawText.substring(0, 200));
+      try { rawData = JSON.parse(rawText); } catch(e) { response = rawText; }
+    } else {
+      const url = `https://apis.snowping.eu.cc/api/aichat/aiclaude?q=${encodeURIComponent('Kamu adalah Delta AI dalam Code Mode, ahli pemrograman yang membantu. ' + text)}`;
+      const res = await fetch(url);
+      const rawText = await res.text();
+      if (!res.ok) throw new Error('API Error ' + res.status + ': ' + rawText.substring(0, 200));
+      try { rawData = JSON.parse(rawText); } catch(e) { response = rawText; }
+    }
+
+    if (rawData !== null && !response) {
+      response = extractText(rawData);
+    }
+
+    removeTyping();
+    addMessage('assistant', response || 'Respons kosong dari server.', currentMode);
+    saveSession(text, response);
+
+  } catch (err) {
+    removeTyping();
+    const errMsg = 'Gagal terhubung ke server.\n\n**Detail error:** `' + err.message + '`\n\nPastikan koneksi internet stabil lalu coba lagi.';
+    addMessage('assistant', errMsg, currentMode);
+    showToast('Gagal menghubungi API', 'err');
+  } finally {
+    isLoading = false;
+    document.getElementById('sendBtn').disabled = false;
+  }
+}
+
+function extractText(data) {
+  if (typeof data === 'string') return data;
+  const keys = ['result','response','message','answer','text','content','reply','output','data','generated_text','candidates'];
+  for (const k of keys) {
+    if (data[k] !== undefined && data[k] !== null) {
+      const v = data[k];
+      if (typeof v === 'string' && v.trim()) return v.trim();
+      if (Array.isArray(v) && v.length > 0) {
+        const first = v[0];
+        if (typeof first === 'string') return first;
+        const nested = extractText(first);
+        if (nested) return nested;
+      }
+      if (typeof v === 'object') {
+        const nested = extractText(v);
+        if (nested) return nested;
+      }
+    }
+  }
+  const flat = JSON.stringify(data, null, 2);
+  return '```json\n' + flat + '\n```\n\n⚠️ Format respons API tidak dikenali. Raw JSON di atas adalah respons asli dari server.';
+}
+
+async function regenerate() {
+  if (!lastUserMsg || isLoading) return;
+  const ta = document.getElementById('userInput');
+  ta.value = lastUserMsg;
+  currentMode = lastMode;
+  setMode(lastMode);
+  handleInput();
+  sendMessage();
+}
+
+function copyResponse(btn) {
+  const content = btn.closest('.msg-content').querySelector('.msg-text').innerText;
+  navigator.clipboard.writeText(content).then(() => {
+    btn.innerHTML = '<i class="ti ti-check"></i> Disalin!';
+    setTimeout(() => { btn.innerHTML = '<i class="ti ti-copy"></i> Salin'; }, 2000);
+  });
+}
+
+function saveSession(question, answer) {
+  if (!currentSessionId) {
+    currentSessionId = 'sess_' + Date.now();
+  }
+  const idx = allSessions.findIndex(s => s.id === currentSessionId);
+  const preview = question.substring(0, 40) + (question.length > 40 ? '...' : '');
+  if (idx > -1) {
+    allSessions[idx].preview = preview;
+    allSessions[idx].time = new Date().toLocaleDateString('id-ID');
+  } else {
+    allSessions.unshift({ id: currentSessionId, preview, time: new Date().toLocaleDateString('id-ID'), mode: currentMode });
+  }
+  localStorage.setItem('delta_sessions', JSON.stringify(allSessions.slice(0, 30)));
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const empty = document.getElementById('historyEmpty');
+  list.innerHTML = '';
+  if (allSessions.length === 0) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  allSessions.forEach(s => {
+    const item = document.createElement('div');
+    item.className = 'history-item';
+    item.innerHTML = `<i class="ti ti-message-circle"></i><span>${s.preview}</span>`;
+    item.title = s.preview;
+    list.appendChild(item);
+  });
+}
+
+function clearHistory() {
+  if (!confirm('Hapus semua riwayat?')) return;
+  allSessions = [];
+  localStorage.removeItem('delta_sessions');
+  renderHistory();
+  showToast('Riwayat dihapus', 'warn');
+}
+
+function exportChat() {
+  if (chatHistory.length === 0) { showToast('Belum ada percakapan', 'warn'); return; }
+  let txt = 'Delta AI - Export Chat\n';
+  txt += '='.repeat(40) + '\n\n';
+  chatHistory.forEach(m => {
+    txt += `[${m.time}] ${m.role === 'user' ? 'Kamu' : 'Delta AI'} (${m.mode}):\n${m.content}\n\n`;
+  });
+  const blob = new Blob([txt], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'delta-ai-chat-' + Date.now() + '.txt';
+  a.click();
+}
+
+function newChat() {
+  if (chatHistory.length > 0 && !confirm('Mulai chat baru? Chat sekarang akan disimpan.')) return;
+  chatHistory = [];
+  currentSessionId = null;
+  sessionId = 'delta_' + Date.now() + '_' + Math.random().toString(36).substr(2,9);
+  document.getElementById('msgWrapper').innerHTML = '';
+  document.getElementById('msgWrapper').style.display = 'none';
+  document.getElementById('welcomeScreen').style.display = '';
+  clearInput();
+  closeSidebar();
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  if (sb.classList.contains('open')) {
+    sb.classList.remove('open');
+    ov.classList.remove('visible');
+  } else {
+    sb.classList.add('open');
+    ov.classList.add('visible');
+  }
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('visible');
+}
+
+document.getElementById('messages').addEventListener('scroll', function() {
+  const scrollBtn = document.getElementById('scrollBtn');
+  const atBottom = this.scrollTop + this.clientHeight >= this.scrollHeight - 60;
+  scrollBtn.classList.toggle('visible', !atBottom && this.scrollHeight > this.clientHeight + 200);
+});
+
+initRateDots();
+updateRateDots();
+renderHistory();
+
+setInterval(updateRateDots, 10000);
+</script>
+</body>
+</html>
